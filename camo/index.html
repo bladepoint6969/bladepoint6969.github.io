@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Camo Colorizer</title>
+    <style>
+        body { display: flex; gap: 20px; padding: 20px; font-family: sans-serif; }
+        canvas { border: 1px solid #ccc; }
+        .palette { display: flex; flex-direction: column; gap: 10px; }
+        .color-row { display: flex; align-items: center; gap: 10px; }
+        input[type="color"] { width: 60px; height: 40px; cursor: pointer; }
+        button { padding: 10px 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="palette">
+        <div class="color-row"><input type="color" value="#FF0000" data-original="#FF0000"></div>
+        <div class="color-row"><input type="color" value="#00CC00" data-original="#00CC00"></div>
+        <div class="color-row"><input type="color" value="#0000FF" data-original="#0000FF"></div>
+        <div class="color-row"><input type="color" value="#FFFFFF" data-original="#FFFFFF"></div>
+        <button id="download">Download PNG</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const img = new Image();
+        let originalImageData;
+
+        img.onload = () => {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        };
+        img.src = 'images/PAINPAT.png';
+
+        document.querySelectorAll('input[type="color"]').forEach(input => {
+            input.addEventListener('input', updateCanvas);
+        });
+
+        function updateCanvas() {
+            if (!originalImageData) return;
+            
+            const imageData = new ImageData(
+                new Uint8ClampedArray(originalImageData.data),
+                originalImageData.width,
+                originalImageData.height
+            );
+            
+            const colorMap = {};
+            document.querySelectorAll('input[type="color"]').forEach(input => {
+                const orig = hexToRgb(input.dataset.original);
+                const newColor = hexToRgb(input.value);
+                colorMap[`${orig.r},${orig.g},${orig.b}`] = newColor;
+            });
+
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                const key = `${imageData.data[i]},${imageData.data[i+1]},${imageData.data[i+2]}`;
+                if (colorMap[key]) {
+                    imageData.data[i] = colorMap[key].r;
+                    imageData.data[i+1] = colorMap[key].g;
+                    imageData.data[i+2] = colorMap[key].b;
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) };
+        }
+
+        document.getElementById('download').addEventListener('click', () => {
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'camo_pattern.png';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        });
+    </script>
+</body>
+</html>
