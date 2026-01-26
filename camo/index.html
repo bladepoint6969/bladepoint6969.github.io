@@ -9,6 +9,7 @@
         .palette { display: flex; flex-direction: column; gap: 10px; }
         .color-row { display: flex; align-items: center; gap: 10px; }
         input[type="color"] { width: 60px; height: 40px; cursor: pointer; }
+        select { padding: 8px; cursor: pointer; }
         button { padding: 10px 20px; cursor: pointer; }
     </style>
 </head>
@@ -19,6 +20,11 @@
         <div class="color-row"><input type="color" value="#00CC00" data-original="#00CC00"></div>
         <div class="color-row"><input type="color" value="#0000FF" data-original="#0000FF"></div>
         <div class="color-row"><input type="color" value="#FFFFFF" data-original="#FFFFFF"></div>
+        <select id="presets">
+            <option value="">Load Preset...</option>
+            <option value="cadpat">CADPAT TW</option>
+            <option value="marpat">MARPAT Woodland</option>
+        </select>
         <button id="download">Download PNG</button>
     </div>
 
@@ -38,6 +44,22 @@
 
         document.querySelectorAll('input[type="color"]').forEach(input => {
             input.addEventListener('input', updateCanvas);
+        });
+
+        const presets = {
+            cadpat: ['#525d3a', '#35392c', '#819359', '#847b5b'],
+            marpat: ['#4d5d53', '#81613c', '#2e2c35', '#a18c75']
+        };
+
+        document.getElementById('presets').addEventListener('change', (e) => {
+            if (e.target.value && presets[e.target.value]) {
+                const inputs = document.querySelectorAll('input[type="color"]');
+                presets[e.target.value].forEach((color, i) => {
+                    inputs[i].value = color;
+                });
+                updateCanvas();
+                e.target.value = '';
+            }
         });
 
         function updateCanvas() {
