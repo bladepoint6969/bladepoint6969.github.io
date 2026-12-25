@@ -7,3 +7,4 @@ layout: default
 ## Online Apps
 
 - [Hollow Knight Checklist](https://hollowknightchecklist.benbuckley.me)
+- [CADPAT Pattern Creator](/camo)
